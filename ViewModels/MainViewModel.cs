@@ -72,6 +72,8 @@ namespace FlashCardsApp.ViewModels
         public RelayCommand SaveCommand { get; }
         public RelayCommand LoadCommand { get; }
 
+        public RelayCommand ShowStatsCommand { get; }
+
         public MainViewModel()
         {
             _dataService = new DataService();
@@ -123,6 +125,15 @@ namespace FlashCardsApp.ViewModels
             FlipCardCommand = new RelayCommand(o => IsAnswerVisible = !IsAnswerVisible, o => CurrentCard != null);
 
             SaveCommand = new RelayCommand(o => _dataService.SaveDecks(Decks));
+
+            ShowStatsCommand = new RelayCommand(o =>
+            {
+                if (SelectedDeck != null)
+                {
+                    MessageBox.Show($"Total Cards: {SelectedDeck.Cards.Count}\nDeck: {SelectedDeck.Name}", "Session Statistics");
+                }
+            });
+
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -13,6 +13,11 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="#DDDDDD"/>
+        </Style>
     </Window.Resources>
 
     <Grid Background="#F0F0F0">
@@ -45,6 +50,7 @@
                     <Button Content="+" Command="{Binding AddDeckCommand}" Width="30" Margin="0,0,5,0"/>
                     <Button Content="-" Command="{Binding RemoveDeckCommand}" Width="30"/>
                     <Button Content="Save All" Command="{Binding SaveCommand}" Margin="10,0,0,0" Width="80"/>
+                    <Button Content="Stats" Command="{Binding ShowStatsCommand}" HorizontalAlignment="Right" Margin="10"/>
                 </StackPanel>
 
                 <TextBlock Grid.Row="3" Text="Cards in Deck" FontSize="16" FontWeight="Bold" VerticalAlignment="Bottom"/>
