@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:FlashCardsApp.ViewModels"
         mc:Ignorable="d"
-        Title="FlashMaster Learning" Height="600" Width="900">
+        Title="FlashMaster Learning System" Height="650" Width="1000">
 
     <Window.DataContext>
         <vm:MainViewModel/>
@@ -16,101 +16,146 @@
         <Style TargetType="Button">
             <Setter Property="Margin" Value="2"/>
             <Setter Property="Padding" Value="5"/>
-            <Setter Property="Background" Value="#DDDDDD"/>
         </Style>
     </Window.Resources>
 
-    <Grid Background="#F0F0F0">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <DockPanel LastChildFill="True">
+        <Menu DockPanel.Dock="Top" Background="White" BorderBrush="#DDD" BorderThickness="0,0,0,1">
+            <MenuItem Header="File">
+                <MenuItem Header="Create New Deck" Command="{Binding AddDeckCommand}"/>
+                <MenuItem Header="Import from .txt" Command="{Binding ImportCommand}"/>
+                <Separator/>
+                <MenuItem Header="Save Project" Command="{Binding SaveCommand}"/>
+                <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="Help">
+                <MenuItem Header="About"/>
+            </MenuItem>
+        </Menu>
 
-        <Border Grid.Column="0" Background="White" BorderBrush="#CCC" BorderThickness="0,0,1,0" Padding="10">
-            <Grid>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}" FontWeight="SemiBold"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid Background="#F4F4F9">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" BorderBrush="#CCC" BorderThickness="0,0,1,0" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Deck Manager" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" Foreground="#333"/>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Decks}" SelectedItem="{Binding SelectedDeck}" Margin="0,0,0,10" BorderThickness="1" BorderBrush="#EEE">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Name}" BorderThickness="0" Background="Transparent" FontWeight="Medium"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,20">
+                        <Button Content="New Deck" Command="{Binding AddDeckCommand}" Width="70"/>
+                        <Button Content="Delete" Command="{Binding RemoveDeckCommand}" Width="60"/>
+                        <Button Content="Import..." Command="{Binding ImportCommand}" Width="70" Background="#E0F7FA"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Cards Editor" FontSize="14" FontWeight="Bold" Margin="0,10,0,5"/>
+
+                    <TextBox Grid.Row="3" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                             ToolTip="Search card..." Margin="0,0,0,0" HorizontalAlignment="Right" Width="100"/>
+
+                    <ListBox Grid.Row="4" ItemsSource="{Binding CurrentDeckCardsDisplay}" Margin="0,5">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button Content="x" Command="{Binding DataContext.RemoveCardCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
+                                            CommandParameter="{Binding}" DockPanel.Dock="Right" Width="20" Background="#FFEBEE" Foreground="Red" BorderThickness="0"/>
+                                    <TextBlock Text="{Binding Question}" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Button Grid.Row="5" Content="+ Add Card" Command="{Binding AddCardCommand}" Height="30" Background="#E8F5E9"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" Margin="30">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="My Decks" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                <GroupBox Header="Card Properties" Grid.Row="0" Margin="0,0,0,20" Padding="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Question:"/>
+                            <TextBox Text="{Binding CurrentCard.Question, UpdateSourceTrigger=PropertyChanged}" Height="50" TextWrapping="Wrap" AcceptsReturn="True"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Answer:"/>
+                            <TextBox Text="{Binding CurrentCard.Answer, UpdateSourceTrigger=PropertyChanged}" Height="50" TextWrapping="Wrap" AcceptsReturn="True"/>
+                            <TextBlock Text="Image URL/Path:" Margin="0,5,0,0"/>
+                            <TextBox Text="{Binding CurrentCard.ImagePath, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
 
-                <ListBox Grid.Row="1" ItemsSource="{Binding Decks}" SelectedItem="{Binding SelectedDeck}" Margin="0,0,0,10">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Name}" Padding="5"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <Border Grid.Row="1" Background="White" CornerRadius="15" Margin="40,10">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="20" ShadowDepth="5" Opacity="0.1"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,20">
-                    <Button Content="+" Command="{Binding AddDeckCommand}" Width="30" Margin="0,0,5,0"/>
-                    <Button Content="-" Command="{Binding RemoveDeckCommand}" Width="30"/>
-                    <Button Content="Save All" Command="{Binding SaveCommand}" Margin="10,0,0,0" Width="80"/>
-                    <Button Content="Stats" Command="{Binding ShowStatsCommand}" HorizontalAlignment="Right" Margin="10"/>
+                        <Button Command="{Binding FlipCardCommand}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Image Source="{Binding CurrentCard.ImagePath}" MaxHeight="150" Margin="0,0,0,20" 
+                                       Visibility="{Binding CurrentCard.ImagePath, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+
+                                <TextBlock Text="{Binding CurrentCard.Question}" FontSize="28" TextWrapping="Wrap" TextAlignment="Center" FontWeight="Bold" Foreground="#333"/>
+
+                                <Border Background="#E8F5E9" Padding="10" Margin="0,30,0,0" CornerRadius="5"
+                                        Visibility="{Binding IsAnswerVisible, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding CurrentCard.Answer}" FontSize="22" TextWrapping="Wrap" TextAlignment="Center" Foreground="#2E7D32"/>
+                                </Border>
+
+                                <TextBlock Text="(Click to Flip)" Foreground="#BBB" HorizontalAlignment="Center" Margin="0,50,0,0" FontSize="10"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                    <Button Content="Show Answer" Command="{Binding FlipCardCommand}" Padding="15,10" Margin="10"/>
+
+                    <Separator Width="20" Visibility="Hidden"/>
+
+                    <Button Content="I Don't Know" Command="{Binding RateCardCommand}" CommandParameter="bad" Background="#FFCDD2" Foreground="#C62828" Padding="15,10" FontWeight="Bold"/>
+                    <Button Content="I Know" Command="{Binding RateCardCommand}" CommandParameter="good" Background="#C8E6C9" Foreground="#2E7D32" Padding="15,10" FontWeight="Bold"/>
                 </StackPanel>
-
-                <TextBlock Grid.Row="3" Text="Cards in Deck" FontSize="16" FontWeight="Bold" VerticalAlignment="Bottom"/>
-
-                <TextBox Grid.Row="4" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search..." Margin="0,5"/>
-
-                <ListBox Grid.Row="5" ItemsSource="{Binding CurrentDeckCardsDisplay}" Height="200" Margin="0,5">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <DockPanel>
-                                <Button Content="X" Command="{Binding DataContext.RemoveCardCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
-                                        CommandParameter="{Binding}" DockPanel.Dock="Right" Width="20" Background="Red" Foreground="White"/>
-                                <TextBlock Text="{Binding Question}"/>
-                            </DockPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
-                <Button Grid.Row="6" Content="Add New Card" Command="{Binding AddCardCommand}" Margin="0,10,0,0" Height="30"/>
             </Grid>
-        </Border>
-
-        <Grid Grid.Column="1" Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <StackPanel Grid.Row="0" DataContext="{Binding CurrentCard}" Margin="0,0,0,20">
-                <TextBlock Text="Edit Selected Card:" FontWeight="Bold"/>
-                <TextBox Text="{Binding Question, UpdateSourceTrigger=PropertyChanged}" Margin="0,5" Padding="5"/>
-                <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" Margin="0,5" Padding="5"/>
-                <TextBox Text="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,5" Padding="5" ToolTip="Image Path (Optional)"/>
-            </StackPanel>
-
-            <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="20" Margin="20">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
-                </Border.Effect>
-                <Grid>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <Image Source="{Binding CurrentCard.ImagePath}" MaxHeight="150" Margin="0,0,0,20"/>
-
-                        <TextBlock Text="{Binding CurrentCard.Question}" FontSize="24" TextWrapping="Wrap" TextAlignment="Center" FontWeight="Bold"/>
-
-                        <TextBlock Text="{Binding CurrentCard.Answer}" FontSize="20" TextWrapping="Wrap" TextAlignment="Center" 
-                                   Foreground="Green" Margin="0,20,0,0"
-                                   Visibility="{Binding IsAnswerVisible, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-
-                    <Button Command="{Binding FlipCardCommand}" Background="Transparent" BorderThickness="0" 
-                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                </Grid>
-            </Border>
-
-            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Content="Flip / Show Answer" Command="{Binding FlipCardCommand}" Padding="10,5" Margin="10"/>
-                <Button Content="Next Random Card" Command="{Binding NextCardCommand}" Padding="10,5" Margin="10" FontWeight="Bold"/>
-            </StackPanel>
         </Grid>
-    </Grid>
+    </DockPanel>
 </Window>
