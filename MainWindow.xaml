@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:FlashCardsApp.ViewModels"
         mc:Ignorable="d"
-        Title="FlashMaster Learning System" Height="650" Width="1000">
+        Title="FlashMaster Learning System" Height="700" Width="1100">
 
     <Window.DataContext>
         <vm:MainViewModel/>
@@ -52,6 +52,7 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -72,35 +73,71 @@
                         <Button Content="Import..." Command="{Binding ImportCommand}" Width="70" Background="#E0F7FA"/>
                     </StackPanel>
 
-                    <TextBlock Grid.Row="3" Text="Cards Editor" FontSize="14" FontWeight="Bold" Margin="0,10,0,5"/>
+                    <TextBlock Grid.Row="3" Text="Cards &amp; Filters" FontSize="14" FontWeight="Bold" Margin="0,10,0,5"/>
 
-                    <TextBox Grid.Row="3" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
-                             ToolTip="Search card..." Margin="0,0,0,0" HorizontalAlignment="Right" Width="100"/>
+                    <StackPanel Grid.Row="4" Margin="0,0,0,10">
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                                 ToolTip="Search text..." Margin="0,5"/>
 
-                    <ListBox Grid.Row="4" ItemsSource="{Binding CurrentDeckCardsDisplay}" Margin="0,5">
+                        <TextBlock Text="Filter by Tag:" FontSize="10" Foreground="Gray"/>
+                        <ComboBox ItemsSource="{Binding UniqueTags}" SelectedItem="{Binding FilterTag}" 
+                                  ToolTip="Select tag to filter" Margin="0,2"/>
+                    </StackPanel>
+
+                    <ListBox Grid.Row="5" ItemsSource="{Binding CurrentDeckCardsDisplay}" Margin="0,5">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
                                     <Button Content="x" Command="{Binding DataContext.RemoveCardCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
                                             CommandParameter="{Binding}" DockPanel.Dock="Right" Width="20" Background="#FFEBEE" Foreground="Red" BorderThickness="0"/>
+                                    <Border Width="10" Height="10" CornerRadius="5" Background="{Binding CardColor}" BorderBrush="Gray" BorderThickness="1" Margin="0,0,5,0"/>
                                     <TextBlock Text="{Binding Question}" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <Button Grid.Row="5" Content="+ Add Card" Command="{Binding AddCardCommand}" Height="30" Background="#E8F5E9"/>
+                    <Button Grid.Row="6" Content="+ Add Card" Command="{Binding AddCardCommand}" Height="30" Background="#E8F5E9"/>
                 </Grid>
             </Border>
 
             <Grid Grid.Column="1" Margin="30">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <GroupBox Header="Card Properties" Grid.Row="0" Margin="0,0,0,20" Padding="10">
+                <GroupBox Header="Card Styling &amp; Tags" Grid.Row="0" Margin="0,0,0,10" Padding="5">
+                    <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="Tag:" VerticalAlignment="Center" Margin="5,0"/>
+                        <TextBox Text="{Binding CurrentCard.Tag, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="0,0,15,0"/>
+
+                        <TextBlock Text="Color:" VerticalAlignment="Center" Margin="5,0"/>
+                        <ComboBox ItemsSource="{Binding AvailableColors}" SelectedItem="{Binding CurrentCard.CardColor}" Width="100" Margin="0,0,15,0">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="15" Height="15" Background="{Binding}" BorderBrush="Gray" BorderThickness="1" Margin="0,0,5,0"/>
+                                        <TextBlock Text="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+
+                        <TextBlock Text="Size:" VerticalAlignment="Center" Margin="5,0"/>
+                        <ComboBox ItemsSource="{Binding AvailableFontSizes}" SelectedItem="{Binding CurrentCard.FontSize}" Width="50" Margin="0,0,15,0"/>
+
+                        <TextBlock Text="Weight:" VerticalAlignment="Center" Margin="5,0"/>
+                        <ComboBox ItemsSource="{Binding AvailableFontWeights}" SelectedItem="{Binding CurrentCard.FontWeight}" Width="80" Margin="0,0,15,0"/>
+
+                        <TextBlock Text="Text:" VerticalAlignment="Center" Margin="5,0"/>
+                        <ComboBox ItemsSource="{Binding AvailableTextColors}" SelectedItem="{Binding CurrentCard.TextColor}" Width="80"/>
+                    </WrapPanel>
+                </GroupBox>
+
+                <GroupBox Header="Content" Grid.Row="1" Margin="0,0,0,20" Padding="10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -113,45 +150,49 @@
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Answer:"/>
                             <TextBox Text="{Binding CurrentCard.Answer, UpdateSourceTrigger=PropertyChanged}" Height="50" TextWrapping="Wrap" AcceptsReturn="True"/>
-                            <TextBlock Text="Image URL/Path:" Margin="0,5,0,0"/>
+                            <TextBlock Text="Image Path:" Margin="0,5,0,0"/>
                             <TextBox Text="{Binding CurrentCard.ImagePath, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                     </Grid>
                 </GroupBox>
 
-                <Border Grid.Row="1" Background="White" CornerRadius="15" Margin="40,10">
+                <Border Grid.Row="2" CornerRadius="15" Margin="40,0,40,20" BorderBrush="#CCC" BorderThickness="1">
+                    <Border.Background>
+                        <SolidColorBrush Color="{Binding CurrentCard.CardColor}"/>
+                    </Border.Background>
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="20" ShadowDepth="5" Opacity="0.1"/>
                     </Border.Effect>
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
                         <Button Command="{Binding FlipCardCommand}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <Image Source="{Binding CurrentCard.ImagePath}" MaxHeight="150" Margin="0,0,0,20" 
                                        Visibility="{Binding CurrentCard.ImagePath, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
 
-                                <TextBlock Text="{Binding CurrentCard.Question}" FontSize="28" TextWrapping="Wrap" TextAlignment="Center" FontWeight="Bold" Foreground="#333"/>
+                                <TextBlock Text="{Binding CurrentCard.Question}" 
+                                           FontSize="{Binding CurrentCard.FontSize}" 
+                                           FontWeight="{Binding CurrentCard.FontWeight}"
+                                           Foreground="{Binding CurrentCard.TextColor}"
+                                           TextWrapping="Wrap" TextAlignment="Center"/>
 
-                                <Border Background="#E8F5E9" Padding="10" Margin="0,30,0,0" CornerRadius="5"
+                                <Border Background="#FFFFFFFF" Padding="10" Margin="0,30,0,0" CornerRadius="5" Opacity="0.9"
                                         Visibility="{Binding IsAnswerVisible, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{Binding CurrentCard.Answer}" FontSize="22" TextWrapping="Wrap" TextAlignment="Center" Foreground="#2E7D32"/>
+                                    <TextBlock Text="{Binding CurrentCard.Answer}" 
+                                               FontSize="{Binding CurrentCard.FontSize}" 
+                                               FontWeight="{Binding CurrentCard.FontWeight}"
+                                               Foreground="{Binding CurrentCard.TextColor}"
+                                               TextWrapping="Wrap" TextAlignment="Center"/>
                                 </Border>
 
-                                <TextBlock Text="(Click to Flip)" Foreground="#BBB" HorizontalAlignment="Center" Margin="0,50,0,0" FontSize="10"/>
+                                <TextBlock Text="(Click to Flip)" Foreground="#888" HorizontalAlignment="Center" Margin="0,50,0,0" FontSize="10"/>
                             </StackPanel>
                         </Button>
                     </Grid>
                 </Border>
 
-                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
                     <Button Content="Show Answer" Command="{Binding FlipCardCommand}" Padding="15,10" Margin="10"/>
-
                     <Separator Width="20" Visibility="Hidden"/>
-
                     <Button Content="I Don't Know" Command="{Binding RateCardCommand}" CommandParameter="bad" Background="#FFCDD2" Foreground="#C62828" Padding="15,10" FontWeight="Bold"/>
                     <Button Content="I Know" Command="{Binding RateCardCommand}" CommandParameter="good" Background="#C8E6C9" Foreground="#2E7D32" Padding="15,10" FontWeight="Bold"/>
                 </StackPanel>
