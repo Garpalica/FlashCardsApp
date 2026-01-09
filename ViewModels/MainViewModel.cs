@@ -115,12 +115,18 @@ namespace FlashCardsApp.ViewModels
                 var query = SelectedDeck.Cards.AsEnumerable();
 
                 if (!string.IsNullOrWhiteSpace(SearchText))
-                    query = query.Where(c => c.Question.Contains(SearchText) || c.Answer.Contains(SearchText));
+                {
+                    string lowerSearch = SearchText.ToLower();
+                    query = query.Where(c => (c.Question != null && c.Question.ToLower().Contains(lowerSearch)) ||
+                                             (c.Answer != null && c.Answer.ToLower().Contains(lowerSearch)));
+                }
 
                 if (!string.IsNullOrWhiteSpace(FilterTag))
-                    query = query.Where(c => c.Tag == FilterTag);
+                {
+                    query = query.Where(c => (c.Tag ?? "") == FilterTag);
+                }
 
-                return query;
+                return query.ToList();
             }
         }
 
